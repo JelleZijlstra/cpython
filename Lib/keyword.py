@@ -57,6 +57,7 @@ softkwlist = [
     '_',
     'case',
     'lazy',
+    'make',
     'match',
     'type'
 ]

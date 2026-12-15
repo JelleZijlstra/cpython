@@ -2913,9 +2913,11 @@ class ProtocolTests(BaseTestCase):
         class Base(Protocol):
             def base(self) -> int: ...
 
-        make protocol P(Base):
-            attr: int
-            def meth(self) -> str: ...
+        P = run_code("""
+            make protocol P(Base):
+                attr: int
+                def meth(self) -> str: ...
+        """, {"protocol": protocol, "Base": Base})["P"]
 
         self.assertIsSubclass(P, Protocol)
         self.assertTrue(is_protocol(P))
@@ -8249,9 +8251,11 @@ class NamedTupleTests(BaseTestCase):
         cool: int
 
     def test_namedtuple_maker_syntax(self):
-        make namedtuple Emp:
-            name: str
-            id: int
+        Emp = run_code("""
+            make namedtuple Emp:
+                name: str
+                id: int
+        """, {"namedtuple": namedtuple})["Emp"]
 
         self.assertIsSubclass(Emp, tuple)
         self.assertEqual(Emp._fields, ("name", "id"))
@@ -8642,9 +8646,11 @@ class NamedTupleTests(BaseTestCase):
 
 class TypedDictTests(BaseTestCase):
     def test_typeddict_maker_syntax(self):
-        make typeddict Emp:
-            name: str
-            id: int
+        Emp = run_code("""
+            make typeddict Emp:
+                name: str
+                id: int
+        """, {"typeddict": typeddict})["Emp"]
 
         self.assertTrue(is_typeddict(Emp))
         self.assertEqual(Emp.__annotations__, {"name": str, "id": int})

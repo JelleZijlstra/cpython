@@ -68,23 +68,29 @@ class TestCase(unittest.TestCase):
         self.assertEqual(o.x, 42)
 
     def test_dataclass_maker(self):
-        make dataclass C:
-            x: int
-            y: int = 5
+        C = support.run_code("""
+            make dataclass C:
+                x: int
+                y: int = 5
+        """, {"dataclass": dataclass})["C"]
 
         self.assertTrue(is_dataclass(C))
         self.assertEqual(C(42), C(x=42, y=5))
 
     def test_dataclass_maker_options(self):
-        make dataclass C(frozen=True):
-            x: int
+        C = support.run_code("""
+            make dataclass C(frozen=True):
+                x: int
+        """, {"dataclass": dataclass})["C"]
 
         with self.assertRaises(FrozenInstanceError):
             C(42).x = 5
 
     def test_dataclass_maker_type_params(self):
-        make dataclass C[T]:
-            x: T
+        C = support.run_code("""
+            make dataclass C[T]:
+                x: T
+        """, {"dataclass": dataclass})["C"]
 
         self.assertTrue(is_dataclass(C))
         self.assertEqual(C.__type_params__[0].__name__, "T")
@@ -97,10 +103,12 @@ class TestCase(unittest.TestCase):
             def __set_name__(self, owner, name):
                 owners.append(owner)
 
-        make dataclass C(slots=True):
-            x: int
-            y: int = 5
-            marker = Descriptor()
+        C = support.run_code("""
+            make dataclass C(slots=True):
+                x: int
+                y: int = 5
+                marker = Descriptor()
+        """, {"dataclass": dataclass, "Descriptor": Descriptor})["C"]
 
         self.assertIs(owners[0], C)
         self.assertEqual(C.__slots__, ('x', 'y'))

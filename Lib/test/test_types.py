@@ -1,7 +1,7 @@
 # Python test set -- part 6, built-in types
 
 from test.support import (
-    run_with_locale, cpython_only, no_rerun,
+    run_with_locale, cpython_only, no_rerun, run_code,
     MISSING_C_DOCSTRINGS, EqualToForwardRef, check_disallow_instantiation,
 )
 from test.support.script_helper import assert_python_ok
@@ -1459,7 +1459,7 @@ class ClassCreationTests(unittest.TestCase):
 
     def test_exec_class_body(self):
         class Builder:
-            def __build_class__(self, func, name, *bases, **kwds):
+            def __make__(self, func, name, *bases, **kwds):
                 def exec_body(ns):
                     types.exec_class_body(func, ns)
                     ns["extra"] = 42
@@ -1467,11 +1467,13 @@ class ClassCreationTests(unittest.TestCase):
 
         maker = Builder()
 
-        make maker C:
-            x = 1
+        C = run_code("""
+            make maker C:
+                x = 1
 
-            def get_class(self):
-                return __class__
+                def get_class(self):
+                    return __class__
+        """, {"maker": maker})["C"]
 
         self.assertEqual(C.x, 1)
         self.assertEqual(C.extra, 42)

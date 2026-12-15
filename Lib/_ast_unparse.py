@@ -393,11 +393,11 @@ class Unparser(NodeVisitor):
         for deco in node.decorator_list:
             self.fill("@", allow_semicolon=False)
             self.traverse(deco)
-        if node.builder is None:
+        if node.maker is None:
             self.fill("class " + node.name, allow_semicolon=False)
         else:
-            self.fill(allow_semicolon=False)
-            self.traverse(node.builder)
+            self.fill("make ", allow_semicolon=False)
+            self.traverse(node.maker)
             self.write(" " + node.name)
         if hasattr(node, "type_params"):
             self._type_params_helper(node.type_params)

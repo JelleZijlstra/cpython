@@ -73,13 +73,14 @@ class TestSpecifics(unittest.TestCase):
                 self.seen.append((func.__name__, name, bases, kwds))
                 return builtins.__build_class__(func, name, *bases, **kwds)
 
-        def make():
-            maker = Maker()
-            make maker C[T](list[T]):
-                pass
-            return maker, C
-
-        maker, C = make()
+        ns = run_code("""
+            def make():
+                maker = Maker()
+                make maker C[T](list[T]):
+                    pass
+                return maker, C
+        """, {"Maker": Maker})
+        maker, C = ns["make"]()
         self.assertEqual(maker.seen[0][:2], ("C", "C"))
         self.assertEqual(C.__type_params__[0].__name__, "T")
         self.assertEqual(maker.seen[0][2][0].__origin__, list)
