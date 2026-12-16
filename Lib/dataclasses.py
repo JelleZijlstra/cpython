@@ -1538,7 +1538,6 @@ def _get_dataclass_maker_slots(ns, bases, weakref_slot):
                 fields.update(base_fields)
 
     dataclasses = sys.modules[__name__]
-    kw_only = False
     defined_fields = {}
     for name, type in annotations.items():
         if isinstance(type, str):
@@ -1546,9 +1545,10 @@ def _get_dataclass_maker_slots(ns, bases, weakref_slot):
         else:
             a_type_annotation = type
         if _is_kw_only(a_type_annotation, dataclasses):
-            kw_only = True
             continue
-        f = _get_field(proxy, name, type, kw_only)
+        # Leave the keyword-only default for _process_class. A field()
+        # object in the namespace is reused by the second pass.
+        f = _get_field(proxy, name, type, MISSING)
         fields[f.name] = f
         if f._field_type is _FIELD:
             defined_fields[f.name] = f
@@ -1560,17 +1560,21 @@ def _get_dataclass_maker_slots(ns, bases, weakref_slot):
     inherited_slots = set(
         itertools.chain.from_iterable(map(_get_slots, inherited_classes))
     )
-    return _create_slots(defined_fields, inherited_slots, field_names,
-                         weakref_slot)
+    slots = _create_slots(defined_fields, inherited_slots, field_names,
+                          weakref_slot)
+    return slots, field_names
 
 
 def _add_dataclass_maker_slots(ns, bases, dataclass_kwds):
     defaults = {}
     weakref_slot = dataclass_kwds.get('weakref_slot', False)
-    ns['__slots__'] = _get_dataclass_maker_slots(ns, bases, weakref_slot)
-    for slot in ns['__slots__']:
-        if slot in ns:
-            defaults[slot] = ns.pop(slot)
+    ns['__slots__'], field_names = _get_dataclass_maker_slots(
+        ns, bases, weakref_slot)
+    # An inherited slot needs no new storage, but a class attribute
+    # with the same name would still hide its descriptor.
+    for name in field_names:
+        if name in ns:
+            defaults[name] = ns.pop(name)
     if defaults:
         ns[_MAKER_DEFAULTS] = defaults
 
