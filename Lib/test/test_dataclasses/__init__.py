@@ -115,6 +115,30 @@ class TestCase(unittest.TestCase):
         self.assertEqual(C(42), C(x=42, y=5))
         self.assertNotHasAttr(C(42), '__dict__')
 
+    def test_dataclass_maker_inherited_slot_default(self):
+        ns = support.run_code("""
+            make dataclass Base(slots=True):
+                x: int
+            make dataclass Child(Base, slots=True):
+                x: int = 5
+        """, {"dataclass": dataclass})
+        Child = ns["Child"]
+        self.assertEqual(Child.__slots__, ())
+        self.assertIs(Child.x, ns["Base"].x)
+        self.assertEqual(Child().x, 5)
+        self.assertEqual(Child(7).x, 7)
+
+    def test_dataclass_maker_slots_kw_only(self):
+        C = support.run_code("""
+            make dataclass C(slots=True, kw_only=True):
+                x: int = field(default=5)
+                y: int = 7
+        """, {"dataclass": dataclass, "field": field})["C"]
+        self.assertEqual(C.__match_args__, ())
+        self.assertEqual(C(x=1).x, 1)
+        with self.assertRaises(TypeError):
+            C(1)
+
     def test_field_default_default_factory_error(self):
         msg = "cannot specify both default and default_factory"
         with self.assertRaisesRegex(ValueError, msg):
