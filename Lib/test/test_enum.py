@@ -1073,6 +1073,17 @@ class _FlagTests:
 class TestPlainEnumClass(_EnumTests, _PlainOutputTests, unittest.TestCase):
     enum_type = Enum
 
+    def test_enum_maker_class_keywords(self):
+        class Base:
+            def __init_subclass__(cls, /, *, name):
+                cls.label = name
+
+        Color = support.run_code("""
+            make enum Color(Base, name="color"):
+                RED = 1
+        """, {"enum": enum.enum, "Base": Base})["Color"]
+        self.assertEqual(Color.label, "color")
+
     def test_enum_maker(self):
         ns = {}
         exec("""\

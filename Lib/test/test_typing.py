@@ -2936,6 +2936,18 @@ class ProtocolTests(BaseTestCase):
         self.assertTrue(is_protocol(P))
         self.assertEqual(get_protocol_members(P), {"attr", "base", "meth"})
 
+    def test_protocol_maker_class_keywords(self):
+        class Base(Protocol):
+            def __init_subclass__(cls, /, *, name, **kwargs):
+                super().__init_subclass__(**kwargs)
+                cls.label = name
+
+        P = run_code("""
+            make protocol P(Base, name="plugin"):
+                x: int
+        """, {"protocol": protocol, "Base": Base})["P"]
+        self.assertEqual(P.label, "plugin")
+
     def test_basic_protocol(self):
         @runtime_checkable
         class P(Protocol):

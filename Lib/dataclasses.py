@@ -1579,7 +1579,7 @@ def _add_dataclass_maker_slots(ns, bases, dataclass_kwds):
         ns[_MAKER_DEFAULTS] = defaults
 
 
-def _dataclass_build_class(func, name, *bases, **kwds):
+def _dataclass_build_class(func, name, /, *bases, **kwds):
     dataclass_kwds, class_kwds = _split_dataclass_build_class_kwargs(kwds)
     slots = dataclass_kwds.get('slots', False)
     resolved_bases = types.resolve_bases(bases)

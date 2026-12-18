@@ -1373,7 +1373,7 @@ class Enum(metaclass=EnumType):
 
 
 class _EnumClassMaker:
-    def __make__(self, func, name, *bases, **kwds):
+    def __make__(self, func, name, /, *bases, **kwds):
         if any(isinstance(base, EnumType) for base in bases):
             return bltns.__build_class__(func, name, *bases, **kwds)
         return bltns.__build_class__(func, name, *bases, Enum, **kwds)

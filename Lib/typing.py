@@ -3419,7 +3419,7 @@ class _ClassMaker:
         self._default_bases = default_bases
         self._append_default = append_default
 
-    def __make__(self, func, name, *bases, **kwds):
+    def __make__(self, func, name, /, *bases, **kwds):
         if self._append_default:
             bases = (*bases, *self._default_bases)
         elif not bases or (

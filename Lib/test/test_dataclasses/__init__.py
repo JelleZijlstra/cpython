@@ -86,6 +86,18 @@ class TestCase(unittest.TestCase):
         with self.assertRaises(FrozenInstanceError):
             C(42).x = 5
 
+    def test_dataclass_maker_class_keywords(self):
+        class Base:
+            def __init_subclass__(cls, /, *, name, func):
+                cls.options = name, func
+
+        C = support.run_code("""
+            make dataclass C(Base, name="plugin", func=42):
+                x: int
+        """, {"dataclass": dataclass, "Base": Base})["C"]
+        self.assertEqual(C.options, ("plugin", 42))
+        self.assertEqual(C(3).x, 3)
+
     def test_dataclass_maker_type_params(self):
         C = support.run_code("""
             make dataclass C[T]:
