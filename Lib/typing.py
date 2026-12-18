@@ -3422,8 +3422,13 @@ class _ClassMaker:
     def __make__(self, func, name, *bases, **kwds):
         if self._append_default:
             bases = (*bases, *self._default_bases)
-        elif not bases:
-            bases = self._default_bases
+        elif not bases or (
+            len(bases) == 1
+            and isinstance(bases[0], _GenericAlias)
+            and bases[0].__origin__ is Generic
+        ):
+            # A type parameter list implicitly adds Generic[...] as the last base.
+            bases = (*self._default_bases, *bases)
         return builtins.__build_class__(func, name, *bases, **kwds)
 
 
