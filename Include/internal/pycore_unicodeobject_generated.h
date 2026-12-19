@@ -134,6 +134,7 @@ _PyUnicode_InitStaticStrings(PyInterpreterState *interp) {
         offsetof(struct _Py_global_strings, identifiers._py___lshift__._ascii.ob_base),
         offsetof(struct _Py_global_strings, identifiers._py___lt__._ascii.ob_base),
         offsetof(struct _Py_global_strings, identifiers._py___main__._ascii.ob_base),
+        offsetof(struct _Py_global_strings, identifiers._py___make__._ascii.ob_base),
         offsetof(struct _Py_global_strings, identifiers._py___match_args__._ascii.ob_base),
         offsetof(struct _Py_global_strings, identifiers._py___matmul__._ascii.ob_base),
         offsetof(struct _Py_global_strings, identifiers._py___missing__._ascii.ob_base),

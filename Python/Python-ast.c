@@ -243,6 +243,7 @@ void _PyAST_Fini(PyInterpreterState *interp)
         offsetof(struct ast_state, level),
         offsetof(struct ast_state, lineno),
         offsetof(struct ast_state, lower),
+        offsetof(struct ast_state, maker),
         offsetof(struct ast_state, match_case_type),
         offsetof(struct ast_state, mod_type),
         offsetof(struct ast_state, module),
@@ -353,6 +354,7 @@ static int init_identifiers(struct ast_state *state)
     if ((state->level = PyUnicode_InternFromString("level")) == NULL) return -1;
     if ((state->lineno = PyUnicode_InternFromString("lineno")) == NULL) return -1;
     if ((state->lower = PyUnicode_InternFromString("lower")) == NULL) return -1;
+    if ((state->maker = PyUnicode_InternFromString("maker")) == NULL) return -1;
     if ((state->module = PyUnicode_InternFromString("module")) == NULL) return -1;
     if ((state->msg = PyUnicode_InternFromString("msg")) == NULL) return -1;
     if ((state->name = PyUnicode_InternFromString("name")) == NULL) return -1;
@@ -450,6 +452,7 @@ static const char * const ClassDef_fields[]={
     "body",
     "decorator_list",
     "type_params",
+    "maker",
 };
 static const char * const Return_fields[]={
     "value",
@@ -899,6 +902,8 @@ add_ast_annotations(struct ast_state *state)
          offsetof(struct ast_state, expr_type), FIELD_SEQUENCE},
         {offsetof(struct ast_state, type_params),
          offsetof(struct ast_state, type_param_type), FIELD_SEQUENCE},
+        {offsetof(struct ast_state, maker),
+         offsetof(struct ast_state, expr_type), FIELD_OPTIONAL},
         {offsetof(struct ast_state, value),
          offsetof(struct ast_state, expr_type), FIELD_OPTIONAL},
         {offsetof(struct ast_state, targets),
@@ -1255,114 +1260,114 @@ add_ast_annotations(struct ast_state *state)
         {offsetof(struct ast_state, FunctionType_type), 4, 2},
         {offsetof(struct ast_state, FunctionDef_type), 6, 7},
         {offsetof(struct ast_state, AsyncFunctionDef_type), 13, 7},
-        {offsetof(struct ast_state, ClassDef_type), 20, 6},
-        {offsetof(struct ast_state, Return_type), 26, 1},
-        {offsetof(struct ast_state, Delete_type), 27, 1},
-        {offsetof(struct ast_state, Assign_type), 28, 3},
-        {offsetof(struct ast_state, TypeAlias_type), 31, 3},
-        {offsetof(struct ast_state, AugAssign_type), 34, 3},
-        {offsetof(struct ast_state, AnnAssign_type), 37, 4},
-        {offsetof(struct ast_state, For_type), 41, 5},
-        {offsetof(struct ast_state, AsyncFor_type), 46, 5},
-        {offsetof(struct ast_state, While_type), 51, 3},
-        {offsetof(struct ast_state, If_type), 54, 3},
-        {offsetof(struct ast_state, With_type), 57, 3},
-        {offsetof(struct ast_state, AsyncWith_type), 60, 3},
-        {offsetof(struct ast_state, Match_type), 63, 2},
-        {offsetof(struct ast_state, Raise_type), 65, 2},
-        {offsetof(struct ast_state, Try_type), 67, 4},
-        {offsetof(struct ast_state, TryStar_type), 71, 4},
-        {offsetof(struct ast_state, Assert_type), 75, 2},
-        {offsetof(struct ast_state, Import_type), 77, 2},
-        {offsetof(struct ast_state, ImportFrom_type), 79, 4},
-        {offsetof(struct ast_state, Global_type), 83, 1},
-        {offsetof(struct ast_state, Nonlocal_type), 84, 1},
-        {offsetof(struct ast_state, Expr_type), 85, 1},
-        {offsetof(struct ast_state, Pass_type), 86, 0},
-        {offsetof(struct ast_state, Break_type), 86, 0},
-        {offsetof(struct ast_state, Continue_type), 86, 0},
-        {offsetof(struct ast_state, BoolOp_type), 86, 2},
-        {offsetof(struct ast_state, NamedExpr_type), 88, 2},
-        {offsetof(struct ast_state, BinOp_type), 90, 3},
-        {offsetof(struct ast_state, UnaryOp_type), 93, 2},
-        {offsetof(struct ast_state, Lambda_type), 95, 2},
-        {offsetof(struct ast_state, IfExp_type), 97, 3},
-        {offsetof(struct ast_state, Dict_type), 100, 2},
-        {offsetof(struct ast_state, Set_type), 102, 1},
-        {offsetof(struct ast_state, ListComp_type), 103, 2},
-        {offsetof(struct ast_state, SetComp_type), 105, 2},
-        {offsetof(struct ast_state, DictComp_type), 107, 3},
-        {offsetof(struct ast_state, GeneratorExp_type), 110, 2},
-        {offsetof(struct ast_state, Await_type), 112, 1},
-        {offsetof(struct ast_state, Yield_type), 113, 1},
-        {offsetof(struct ast_state, YieldFrom_type), 114, 1},
-        {offsetof(struct ast_state, Compare_type), 115, 3},
-        {offsetof(struct ast_state, Call_type), 118, 3},
-        {offsetof(struct ast_state, FormattedValue_type), 121, 3},
-        {offsetof(struct ast_state, Interpolation_type), 124, 4},
-        {offsetof(struct ast_state, JoinedStr_type), 128, 1},
-        {offsetof(struct ast_state, TemplateStr_type), 129, 1},
-        {offsetof(struct ast_state, Constant_type), 130, 2},
-        {offsetof(struct ast_state, Attribute_type), 132, 3},
-        {offsetof(struct ast_state, Subscript_type), 135, 3},
-        {offsetof(struct ast_state, Starred_type), 138, 2},
-        {offsetof(struct ast_state, Name_type), 140, 2},
-        {offsetof(struct ast_state, List_type), 142, 2},
-        {offsetof(struct ast_state, Tuple_type), 144, 2},
-        {offsetof(struct ast_state, Slice_type), 146, 3},
-        {offsetof(struct ast_state, Load_type), 149, 0},
-        {offsetof(struct ast_state, Store_type), 149, 0},
-        {offsetof(struct ast_state, Del_type), 149, 0},
-        {offsetof(struct ast_state, And_type), 149, 0},
-        {offsetof(struct ast_state, Or_type), 149, 0},
-        {offsetof(struct ast_state, Coalesce_type), 149, 0},
-        {offsetof(struct ast_state, Add_type), 149, 0},
-        {offsetof(struct ast_state, Sub_type), 149, 0},
-        {offsetof(struct ast_state, Mult_type), 149, 0},
-        {offsetof(struct ast_state, MatMult_type), 149, 0},
-        {offsetof(struct ast_state, Div_type), 149, 0},
-        {offsetof(struct ast_state, Mod_type), 149, 0},
-        {offsetof(struct ast_state, Pow_type), 149, 0},
-        {offsetof(struct ast_state, LShift_type), 149, 0},
-        {offsetof(struct ast_state, RShift_type), 149, 0},
-        {offsetof(struct ast_state, BitOr_type), 149, 0},
-        {offsetof(struct ast_state, BitXor_type), 149, 0},
-        {offsetof(struct ast_state, BitAnd_type), 149, 0},
-        {offsetof(struct ast_state, FloorDiv_type), 149, 0},
-        {offsetof(struct ast_state, Invert_type), 149, 0},
-        {offsetof(struct ast_state, Not_type), 149, 0},
-        {offsetof(struct ast_state, UAdd_type), 149, 0},
-        {offsetof(struct ast_state, USub_type), 149, 0},
-        {offsetof(struct ast_state, Eq_type), 149, 0},
-        {offsetof(struct ast_state, NotEq_type), 149, 0},
-        {offsetof(struct ast_state, Lt_type), 149, 0},
-        {offsetof(struct ast_state, LtE_type), 149, 0},
-        {offsetof(struct ast_state, Gt_type), 149, 0},
-        {offsetof(struct ast_state, GtE_type), 149, 0},
-        {offsetof(struct ast_state, Is_type), 149, 0},
-        {offsetof(struct ast_state, IsNot_type), 149, 0},
-        {offsetof(struct ast_state, In_type), 149, 0},
-        {offsetof(struct ast_state, NotIn_type), 149, 0},
-        {offsetof(struct ast_state, comprehension_type), 149, 4},
-        {offsetof(struct ast_state, ExceptHandler_type), 153, 3},
-        {offsetof(struct ast_state, arguments_type), 156, 7},
-        {offsetof(struct ast_state, arg_type), 163, 3},
-        {offsetof(struct ast_state, keyword_type), 166, 2},
-        {offsetof(struct ast_state, alias_type), 168, 2},
-        {offsetof(struct ast_state, withitem_type), 170, 2},
-        {offsetof(struct ast_state, match_case_type), 172, 3},
-        {offsetof(struct ast_state, MatchValue_type), 175, 1},
-        {offsetof(struct ast_state, MatchSingleton_type), 176, 1},
-        {offsetof(struct ast_state, MatchSequence_type), 177, 1},
-        {offsetof(struct ast_state, MatchMapping_type), 178, 3},
-        {offsetof(struct ast_state, MatchClass_type), 181, 4},
-        {offsetof(struct ast_state, MatchStar_type), 185, 1},
-        {offsetof(struct ast_state, MatchAs_type), 186, 2},
-        {offsetof(struct ast_state, MatchOr_type), 188, 1},
-        {offsetof(struct ast_state, TypeIgnore_type), 189, 2},
-        {offsetof(struct ast_state, TypeVar_type), 191, 3},
-        {offsetof(struct ast_state, ParamSpec_type), 194, 2},
-        {offsetof(struct ast_state, TypeVarTuple_type), 196, 2},
+        {offsetof(struct ast_state, ClassDef_type), 20, 7},
+        {offsetof(struct ast_state, Return_type), 27, 1},
+        {offsetof(struct ast_state, Delete_type), 28, 1},
+        {offsetof(struct ast_state, Assign_type), 29, 3},
+        {offsetof(struct ast_state, TypeAlias_type), 32, 3},
+        {offsetof(struct ast_state, AugAssign_type), 35, 3},
+        {offsetof(struct ast_state, AnnAssign_type), 38, 4},
+        {offsetof(struct ast_state, For_type), 42, 5},
+        {offsetof(struct ast_state, AsyncFor_type), 47, 5},
+        {offsetof(struct ast_state, While_type), 52, 3},
+        {offsetof(struct ast_state, If_type), 55, 3},
+        {offsetof(struct ast_state, With_type), 58, 3},
+        {offsetof(struct ast_state, AsyncWith_type), 61, 3},
+        {offsetof(struct ast_state, Match_type), 64, 2},
+        {offsetof(struct ast_state, Raise_type), 66, 2},
+        {offsetof(struct ast_state, Try_type), 68, 4},
+        {offsetof(struct ast_state, TryStar_type), 72, 4},
+        {offsetof(struct ast_state, Assert_type), 76, 2},
+        {offsetof(struct ast_state, Import_type), 78, 2},
+        {offsetof(struct ast_state, ImportFrom_type), 80, 4},
+        {offsetof(struct ast_state, Global_type), 84, 1},
+        {offsetof(struct ast_state, Nonlocal_type), 85, 1},
+        {offsetof(struct ast_state, Expr_type), 86, 1},
+        {offsetof(struct ast_state, Pass_type), 87, 0},
+        {offsetof(struct ast_state, Break_type), 87, 0},
+        {offsetof(struct ast_state, Continue_type), 87, 0},
+        {offsetof(struct ast_state, BoolOp_type), 87, 2},
+        {offsetof(struct ast_state, NamedExpr_type), 89, 2},
+        {offsetof(struct ast_state, BinOp_type), 91, 3},
+        {offsetof(struct ast_state, UnaryOp_type), 94, 2},
+        {offsetof(struct ast_state, Lambda_type), 96, 2},
+        {offsetof(struct ast_state, IfExp_type), 98, 3},
+        {offsetof(struct ast_state, Dict_type), 101, 2},
+        {offsetof(struct ast_state, Set_type), 103, 1},
+        {offsetof(struct ast_state, ListComp_type), 104, 2},
+        {offsetof(struct ast_state, SetComp_type), 106, 2},
+        {offsetof(struct ast_state, DictComp_type), 108, 3},
+        {offsetof(struct ast_state, GeneratorExp_type), 111, 2},
+        {offsetof(struct ast_state, Await_type), 113, 1},
+        {offsetof(struct ast_state, Yield_type), 114, 1},
+        {offsetof(struct ast_state, YieldFrom_type), 115, 1},
+        {offsetof(struct ast_state, Compare_type), 116, 3},
+        {offsetof(struct ast_state, Call_type), 119, 3},
+        {offsetof(struct ast_state, FormattedValue_type), 122, 3},
+        {offsetof(struct ast_state, Interpolation_type), 125, 4},
+        {offsetof(struct ast_state, JoinedStr_type), 129, 1},
+        {offsetof(struct ast_state, TemplateStr_type), 130, 1},
+        {offsetof(struct ast_state, Constant_type), 131, 2},
+        {offsetof(struct ast_state, Attribute_type), 133, 3},
+        {offsetof(struct ast_state, Subscript_type), 136, 3},
+        {offsetof(struct ast_state, Starred_type), 139, 2},
+        {offsetof(struct ast_state, Name_type), 141, 2},
+        {offsetof(struct ast_state, List_type), 143, 2},
+        {offsetof(struct ast_state, Tuple_type), 145, 2},
+        {offsetof(struct ast_state, Slice_type), 147, 3},
+        {offsetof(struct ast_state, Load_type), 150, 0},
+        {offsetof(struct ast_state, Store_type), 150, 0},
+        {offsetof(struct ast_state, Del_type), 150, 0},
+        {offsetof(struct ast_state, And_type), 150, 0},
+        {offsetof(struct ast_state, Or_type), 150, 0},
+        {offsetof(struct ast_state, Coalesce_type), 150, 0},
+        {offsetof(struct ast_state, Add_type), 150, 0},
+        {offsetof(struct ast_state, Sub_type), 150, 0},
+        {offsetof(struct ast_state, Mult_type), 150, 0},
+        {offsetof(struct ast_state, MatMult_type), 150, 0},
+        {offsetof(struct ast_state, Div_type), 150, 0},
+        {offsetof(struct ast_state, Mod_type), 150, 0},
+        {offsetof(struct ast_state, Pow_type), 150, 0},
+        {offsetof(struct ast_state, LShift_type), 150, 0},
+        {offsetof(struct ast_state, RShift_type), 150, 0},
+        {offsetof(struct ast_state, BitOr_type), 150, 0},
+        {offsetof(struct ast_state, BitXor_type), 150, 0},
+        {offsetof(struct ast_state, BitAnd_type), 150, 0},
+        {offsetof(struct ast_state, FloorDiv_type), 150, 0},
+        {offsetof(struct ast_state, Invert_type), 150, 0},
+        {offsetof(struct ast_state, Not_type), 150, 0},
+        {offsetof(struct ast_state, UAdd_type), 150, 0},
+        {offsetof(struct ast_state, USub_type), 150, 0},
+        {offsetof(struct ast_state, Eq_type), 150, 0},
+        {offsetof(struct ast_state, NotEq_type), 150, 0},
+        {offsetof(struct ast_state, Lt_type), 150, 0},
+        {offsetof(struct ast_state, LtE_type), 150, 0},
+        {offsetof(struct ast_state, Gt_type), 150, 0},
+        {offsetof(struct ast_state, GtE_type), 150, 0},
+        {offsetof(struct ast_state, Is_type), 150, 0},
+        {offsetof(struct ast_state, IsNot_type), 150, 0},
+        {offsetof(struct ast_state, In_type), 150, 0},
+        {offsetof(struct ast_state, NotIn_type), 150, 0},
+        {offsetof(struct ast_state, comprehension_type), 150, 4},
+        {offsetof(struct ast_state, ExceptHandler_type), 154, 3},
+        {offsetof(struct ast_state, arguments_type), 157, 7},
+        {offsetof(struct ast_state, arg_type), 164, 3},
+        {offsetof(struct ast_state, keyword_type), 167, 2},
+        {offsetof(struct ast_state, alias_type), 169, 2},
+        {offsetof(struct ast_state, withitem_type), 171, 2},
+        {offsetof(struct ast_state, match_case_type), 173, 3},
+        {offsetof(struct ast_state, MatchValue_type), 176, 1},
+        {offsetof(struct ast_state, MatchSingleton_type), 177, 1},
+        {offsetof(struct ast_state, MatchSequence_type), 178, 1},
+        {offsetof(struct ast_state, MatchMapping_type), 179, 3},
+        {offsetof(struct ast_state, MatchClass_type), 182, 4},
+        {offsetof(struct ast_state, MatchStar_type), 186, 1},
+        {offsetof(struct ast_state, MatchAs_type), 187, 2},
+        {offsetof(struct ast_state, MatchOr_type), 189, 1},
+        {offsetof(struct ast_state, TypeIgnore_type), 190, 2},
+        {offsetof(struct ast_state, TypeVar_type), 192, 3},
+        {offsetof(struct ast_state, ParamSpec_type), 195, 2},
+        {offsetof(struct ast_state, TypeVarTuple_type), 197, 2},
     };
     char *base = (char *)state;
     PyObject *annotations = NULL;
@@ -2399,7 +2404,7 @@ init_types(void *arg)
     state->stmt_type = make_type(state, "stmt", state->AST_type, NULL, 0,
         "stmt = FunctionDef(identifier name, arguments args, stmt* body, expr* decorator_list, expr? returns, string? type_comment, type_param* type_params)\n"
         "     | AsyncFunctionDef(identifier name, arguments args, stmt* body, expr* decorator_list, expr? returns, string? type_comment, type_param* type_params)\n"
-        "     | ClassDef(identifier name, expr* bases, keyword* keywords, stmt* body, expr* decorator_list, type_param* type_params)\n"
+        "     | ClassDef(identifier name, expr* bases, keyword* keywords, stmt* body, expr* decorator_list, type_param* type_params, expr? maker)\n"
         "     | Return(expr? value)\n"
         "     | Delete(expr* targets)\n"
         "     | Assign(expr* targets, expr value, string? type_comment)\n"
@@ -2456,9 +2461,11 @@ init_types(void *arg)
         Py_None) == -1)
         return -1;
     state->ClassDef_type = make_type(state, "ClassDef", state->stmt_type,
-                                     ClassDef_fields, 6,
-        "ClassDef(identifier name, expr* bases, keyword* keywords, stmt* body, expr* decorator_list, type_param* type_params)");
+                                     ClassDef_fields, 7,
+        "ClassDef(identifier name, expr* bases, keyword* keywords, stmt* body, expr* decorator_list, type_param* type_params, expr? maker)");
     if (!state->ClassDef_type) return -1;
+    if (PyObject_SetAttr(state->ClassDef_type, state->maker, Py_None) == -1)
+        return -1;
     state->Return_type = make_type(state, "Return", state->stmt_type,
                                    Return_fields, 1,
         "Return(expr? value)");
@@ -3392,8 +3399,9 @@ _PyAST_AsyncFunctionDef(identifier name, arguments_ty args, asdl_stmt_seq *
 stmt_ty
 _PyAST_ClassDef(identifier name, asdl_expr_seq * bases, asdl_keyword_seq *
                 keywords, asdl_stmt_seq * body, asdl_expr_seq * decorator_list,
-                asdl_type_param_seq * type_params, int lineno, int col_offset,
-                int end_lineno, int end_col_offset, PyArena *arena)
+                asdl_type_param_seq * type_params, expr_ty maker, int lineno,
+                int col_offset, int end_lineno, int end_col_offset, PyArena
+                *arena)
 {
     stmt_ty p;
     if (!name) {
@@ -3411,6 +3419,7 @@ _PyAST_ClassDef(identifier name, asdl_expr_seq * bases, asdl_keyword_seq *
     p->v.ClassDef.body = body;
     p->v.ClassDef.decorator_list = decorator_list;
     p->v.ClassDef.type_params = type_params;
+    p->v.ClassDef.maker = maker;
     p->lineno = lineno;
     p->col_offset = col_offset;
     p->end_lineno = end_lineno;
@@ -5331,6 +5340,11 @@ ast2obj_stmt(struct ast_state *state, void* _o)
                              ast2obj_type_param);
         if (!value) goto failed;
         if (PyObject_SetAttr(result, state->type_params, value) == -1)
+            goto failed;
+        Py_DECREF(value);
+        value = ast2obj_expr(state, o->v.ClassDef.maker);
+        if (!value) goto failed;
+        if (PyObject_SetAttr(result, state->maker, value) == -1)
             goto failed;
         Py_DECREF(value);
         break;
@@ -7899,6 +7913,7 @@ obj2ast_stmt(struct ast_state *state, PyObject* obj, stmt_ty* out, const char*
         asdl_stmt_seq* body;
         asdl_expr_seq* decorator_list;
         asdl_type_param_seq* type_params;
+        expr_ty maker;
 
         if (PyObject_GetOptionalAttr(obj, state->name, &tmp) < 0) {
             return -1;
@@ -8107,9 +8122,26 @@ obj2ast_stmt(struct ast_state *state, PyObject* obj, stmt_ty* out, const char*
             }
             Py_CLEAR(tmp);
         }
+        if (PyObject_GetOptionalAttr(obj, state->maker, &tmp) < 0) {
+            return -1;
+        }
+        if (tmp == NULL || tmp == Py_None) {
+            Py_CLEAR(tmp);
+            maker = NULL;
+        }
+        else {
+            int res;
+            if (_Py_EnterRecursiveCall(" while traversing 'ClassDef' node")) {
+                goto failed;
+            }
+            res = obj2ast_expr(state, tmp, &maker, "maker", arena);
+            _Py_LeaveRecursiveCall();
+            if (res != 0) goto failed;
+            Py_CLEAR(tmp);
+        }
         *out = _PyAST_ClassDef(name, bases, keywords, body, decorator_list,
-                               type_params, lineno, col_offset, end_lineno,
-                               end_col_offset, arena);
+                               type_params, maker, lineno, col_offset,
+                               end_lineno, end_col_offset, arena);
         if (*out == NULL) goto failed;
         return 0;
     }

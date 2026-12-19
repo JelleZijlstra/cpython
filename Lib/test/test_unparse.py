@@ -436,6 +436,10 @@ class UnparseTestCase(ASTTestCase):
     def test_class_definition(self):
         self.check_ast_roundtrip("class A(metaclass=type, *[], **{}): pass")
 
+    def test_class_maker(self):
+        self.check_ast_roundtrip("make maker C: pass")
+        self.check_ast_roundtrip("make maker C[T](Base[T], option=True): pass")
+
     def test_elifs(self):
         self.check_ast_roundtrip(elif1)
         self.check_ast_roundtrip(elif2)

@@ -67,6 +67,90 @@ class TestCase(unittest.TestCase):
         o = C(42)
         self.assertEqual(o.x, 42)
 
+    def test_dataclass_maker(self):
+        C = support.run_code("""
+            make dataclass C:
+                x: int
+                y: int = 5
+        """, {"dataclass": dataclass})["C"]
+
+        self.assertTrue(is_dataclass(C))
+        self.assertEqual(C(42), C(x=42, y=5))
+
+    def test_dataclass_maker_options(self):
+        C = support.run_code("""
+            make dataclass C(frozen=True):
+                x: int
+        """, {"dataclass": dataclass})["C"]
+
+        with self.assertRaises(FrozenInstanceError):
+            C(42).x = 5
+
+    def test_dataclass_maker_class_keywords(self):
+        class Base:
+            def __init_subclass__(cls, /, *, name, func):
+                cls.options = name, func
+
+        C = support.run_code("""
+            make dataclass C(Base, name="plugin", func=42):
+                x: int
+        """, {"dataclass": dataclass, "Base": Base})["C"]
+        self.assertEqual(C.options, ("plugin", 42))
+        self.assertEqual(C(3).x, 3)
+
+    def test_dataclass_maker_type_params(self):
+        C = support.run_code("""
+            make dataclass C[T]:
+                x: T
+        """, {"dataclass": dataclass})["C"]
+
+        self.assertTrue(is_dataclass(C))
+        self.assertEqual(C.__type_params__[0].__name__, "T")
+        self.assertEqual(C(42).x, 42)
+
+    def test_dataclass_maker_slots(self):
+        owners = []
+
+        class Descriptor:
+            def __set_name__(self, owner, name):
+                owners.append(owner)
+
+        C = support.run_code("""
+            make dataclass C(slots=True):
+                x: int
+                y: int = 5
+                marker = Descriptor()
+        """, {"dataclass": dataclass, "Descriptor": Descriptor})["C"]
+
+        self.assertIs(owners[0], C)
+        self.assertEqual(C.__slots__, ('x', 'y'))
+        self.assertEqual(C(42), C(x=42, y=5))
+        self.assertNotHasAttr(C(42), '__dict__')
+
+    def test_dataclass_maker_inherited_slot_default(self):
+        ns = support.run_code("""
+            make dataclass Base(slots=True):
+                x: int
+            make dataclass Child(Base, slots=True):
+                x: int = 5
+        """, {"dataclass": dataclass})
+        Child = ns["Child"]
+        self.assertEqual(Child.__slots__, ())
+        self.assertIs(Child.x, ns["Base"].x)
+        self.assertEqual(Child().x, 5)
+        self.assertEqual(Child(7).x, 7)
+
+    def test_dataclass_maker_slots_kw_only(self):
+        C = support.run_code("""
+            make dataclass C(slots=True, kw_only=True):
+                x: int = field(default=5)
+                y: int = 7
+        """, {"dataclass": dataclass, "field": field})["C"]
+        self.assertEqual(C.__match_args__, ())
+        self.assertEqual(C(x=1).x, 1)
+        with self.assertRaises(TypeError):
+            C(1)
+
     def test_field_default_default_factory_error(self):
         msg = "cannot specify both default and default_factory"
         with self.assertRaisesRegex(ValueError, msg):

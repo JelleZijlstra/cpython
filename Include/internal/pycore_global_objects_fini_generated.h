@@ -170,6 +170,7 @@ _PyStaticObjects_CheckAll(PyInterpreterState *interp) {
     _PyStaticObject_CheckUnicodeSingleton((PyObject *)&_Py_ID(__lshift__), "__lshift__", 10);
     _PyStaticObject_CheckUnicodeSingleton((PyObject *)&_Py_ID(__lt__), "__lt__", 6);
     _PyStaticObject_CheckUnicodeSingleton((PyObject *)&_Py_ID(__main__), "__main__", 8);
+    _PyStaticObject_CheckUnicodeSingleton((PyObject *)&_Py_ID(__make__), "__make__", 8);
     _PyStaticObject_CheckUnicodeSingleton((PyObject *)&_Py_ID(__match_args__), "__match_args__", 14);
     _PyStaticObject_CheckUnicodeSingleton((PyObject *)&_Py_ID(__matmul__), "__matmul__", 10);
     _PyStaticObject_CheckUnicodeSingleton((PyObject *)&_Py_ID(__missing__), "__missing__", 11);
