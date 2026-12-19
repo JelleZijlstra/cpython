@@ -2936,6 +2936,18 @@ class ProtocolTests(BaseTestCase):
         self.assertTrue(is_protocol(P))
         self.assertEqual(get_protocol_members(P), {"attr", "base", "meth"})
 
+    def test_protocol_maker_class_keywords(self):
+        class Base(Protocol):
+            def __init_subclass__(cls, /, *, name, **kwargs):
+                super().__init_subclass__(**kwargs)
+                cls.label = name
+
+        P = run_code("""
+            make protocol P(Base, name="plugin"):
+                x: int
+        """, {"protocol": protocol, "Base": Base})["P"]
+        self.assertEqual(P.label, "plugin")
+
     def test_basic_protocol(self):
         @runtime_checkable
         class P(Protocol):
@@ -8348,6 +8360,18 @@ class NamedTupleTests(BaseTestCase):
         self.assertIsSubclass(Emp, tuple)
         self.assertEqual(Emp._fields, ("name", "id"))
         self.assertEqual(Emp("Joe", 42).name, "Joe")
+
+    def test_namedtuple_maker_generic(self):
+        Box = run_code("""
+            make namedtuple Box[T]:
+                item: T
+        """, {"namedtuple": namedtuple})["Box"]
+        T, = Box.__type_params__
+        self.assertEqual(Box.__bases__, (tuple, Generic))
+        self.assertEqual(Box.__orig_bases__, (NamedTuple, Generic[T]))
+        self.assertEqual(Box.__parameters__, (T,))
+        self.assertEqual(Box._fields, ("item",))
+        self.assertEqual(Box[int](42).item, 42)
 
     def test_basics(self):
         Emp = NamedTuple('Emp', [('name', str), ('id', int)])
