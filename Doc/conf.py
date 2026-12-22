@@ -624,6 +624,7 @@ extlinks = {
     "oss-fuzz": ("https://issues.oss-fuzz.com/issues/%s", "#%s"),
     "pypi": ("https://pypi.org/project/%s/", "%s"),
     "source": (f"https://github.com/python/cpython/tree/{branch}/%s", "%s"),
+    "typing-spec": ("https://typing.python.org/en/latest/spec/%s", "%s"),
 }
 extlinks_detect_hardcoded_links = True
 
