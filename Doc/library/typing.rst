@@ -64,7 +64,7 @@ Specification for the Python Type System
 ========================================
 
 The canonical, up-to-date specification of the Python type system can be
-found at `Specification for the Python type system <https://typing.python.org/en/latest/spec/index.html>`_.
+found at :typing-spec:`Specification for the Python type system <index.html>`.
 
 .. _type-aliases:
 
@@ -1727,7 +1727,8 @@ These can be used as types in annotations. They all support subscription using
       # and `year` of type `int`.
       def foo(**kwargs: Unpack[Movie]): ...
 
-   See :pep:`692` for more details on using ``Unpack`` for ``**kwargs`` typing.
+   See the :typing-spec:`typing specification <callables.html#unpack-kwargs>`
+   for more details on using ``Unpack`` with ``**kwargs``.
 
    .. versionadded:: 3.11
 
@@ -1843,7 +1844,9 @@ without the dedicated syntax, as documented below.
    Manually created type variables may be explicitly marked covariant or contravariant by passing
    ``covariant=True`` or ``contravariant=True``.
    By default, manually created type variables are invariant.
-   See :pep:`484` and :pep:`695` for more details.
+   See the sections on :typing-spec:`variance <generics.html#variance>` and
+   :typing-spec:`variance inference <generics.html#variance-inference>` in the
+   typing specification.
 
    Bounded type variables and constrained type variables have different
    semantics in several important ways. Using a *bounded* type variable means
@@ -2085,7 +2088,8 @@ without the dedicated syntax, as documented below.
    to ``call_soon`` match the types of the (positional) arguments of
    ``callback``.
 
-   See :pep:`646` for more details on type variable tuples.
+   See the typing specification for more on
+   :typing-spec:`type variable tuples <generics.html#typevartuple>`.
 
    .. attribute:: __name__
 
@@ -2287,8 +2291,8 @@ without the dedicated syntax, as documented below.
       be pickled.
 
    .. seealso::
-      * :pep:`612` -- Parameter Specification Variables (the PEP which introduced
-        ``ParamSpec`` and ``Concatenate``)
+      * :typing-spec:`ParamSpec <generics.html#paramspec>` in the typing
+        specification
       * :data:`Concatenate`
       * :ref:`annotating-callables`
 
@@ -2949,7 +2953,8 @@ types.
 
       The value of the *extra_items* class argument. It can be a valid type or :data:`NoExtraItems`.
 
-   See the `TypedDict <https://typing.python.org/en/latest/spec/typeddict.html#typeddict>`_ section in the typing documentation for more examples and detailed rules.
+   See the :typing-spec:`TypedDict <typeddict.html#typeddict>` section in the
+   typing documentation for more examples and detailed rules.
 
    .. versionadded:: 3.8
 
